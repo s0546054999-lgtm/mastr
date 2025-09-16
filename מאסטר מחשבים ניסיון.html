@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>מסטר מחשבים</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #3f87a6, #ebf8e1, #f69d3c);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hidden { display: none; }
+    .screen {
+      text-align: center;
+      padding: 30px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      animation: fadeIn 0.8s ease;
+      width: 90%;
+      max-width: 700px;
+    }
+    h1,h2,h3 { margin: 10px 0; }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #3f87a6;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #2f5f73; }
+    input, select, textarea {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+    }
+    tr.green { background: #c8f7c5; }
+    tr.red { background: #f7c5c5; }
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+  </style>
+</head>
+<body>
+
+  <!-- מסך טעינה -->
+  <div id="loading" class="screen">
+    <h1>מסטר מחשבים טוען...</h1>
+  </div>
+
+  <!-- מסך התחברות -->
+  <div id="login" class="screen hidden">
+    <h2>התחברות</h2>
+    <input type="text" id="username" placeholder="שם משתמש">
+    <input type="password" id="password" placeholder="סיסמה">
+    <button onclick="login()">התחבר</button>
+  </div>
+
+  <!-- התחברות הצליחה -->
+  <div id="success" class="screen hidden">
+    <h2>עפולה עלית התחברת בהצלחה!</h2>
+  </div>
+
+  <!-- תפריט ראשי -->
+  <div id="menu" class="screen hidden">
+    <h2>תפריט ראשי</h2>
+    <button onclick="showSection('inventory')">מלאי</button>
+    <button onclick="showSection('sales')">רכישה בחנות</button>
+    <button onclick="showSection('repairs')">תיקונים</button>
+    <button onclick="showSection('reports')">דוח</button>
+    <hr>
+    <button onclick="exportData()">ייצוא נתונים</button>
+    <input type="file" id="importFile" onchange="importData(event)" hidden>
+    <button onclick="document.getElementById('importFile').click()">ייבוא נתונים</button>
+  </div>
+
+  <!-- מלאי -->
+  <div id="inventory" class="screen hidden">
+    <h2>מלאי</h2>
+    <input id="invName" placeholder="שם מוצר">
+    <input id="invCost" type="number" placeholder="מחיר עלות">
+    <input id="invPrice" type="number" placeholder="מחיר אמיתי">
+    <input id="invCode" placeholder="מק&quot;ט">
+    <input id="invQty" type="number" placeholder="כמות במלאי">
+    <button onclick="addInventory()">הוסף למלאי</button>
+    <input id="searchInv" placeholder="חפש מוצר או מק&quot;ט" oninput="renderInventory()">
+    <table id="invTable"><thead><tr><th>שם</th><th>עלות</th><th>מחיר</th><th>מק&quot;ט</th><th>כמות</th><th>פעולות</th></tr></thead><tbody></tbody></table>
+    <button onclick="backToMenu()">חזור</button>
+  </div>
+
+  <!-- רכישה בחנות -->
+  <div id="sales" class="screen hidden">
+    <h2>רכישה בחנות</h2>
+    <label>בחר לפי שם:</label>
+    <select id="saleProduct" onchange="autoFillPrice()"></select>
+    <label>או בחר לפי מק&quot;ט:</label>
+    <select id="saleCode" onchange="autoFillPriceByCode()"></select>
+    <input id="saleQty" type="number" placeholder="כמות">
+    <input id="salePrice" type="number" placeholder="מחיר (נלקח אוטומטי מהמלאי, אפשר לשנות)">
+    <button onclick="addSale()">שמור רכישה</button>
+    <table id="salesTable"><thead><tr><th>תאריך</th><th>שם</th><th>מק&quot;ט</th><th>מחיר</th><th>כמות</th><th>פעולות</th></tr></thead><tbody></tbody></table>
+    <button onclick="backToMenu()">חזור</button>
+  </div>
+
+  <!-- תיקונים -->
+  <div id="repairs" class="screen hidden">
+    <h2>תיקונים</h2>
+    <input id="repName" placeholder="שם לקוח">
+    <input id="repPhone" placeholder="טלפון">
+    <input id="repMail" placeholder="מייל">
+    <input id="repPass" placeholder="סיסמה למחשב">
+    <input id="repPrice" type="number" placeholder="מחיר תיקון">
+    <textarea id="repDesc" placeholder="תיאור בעיה"></textarea>
+    <button onclick="addRepair()">הוסף תיקון</button>
+    <table id="repTable"><thead>
+      <tr><th>תאריך</th><th>לקוח</th><th>טלפון</th><th>מייל</th><th>סיסמה</th><th>מחיר</th><th>בעיה</th><th>תוקן?</th><th>פעולות</th></tr>
+    </thead><tbody></tbody></table>
+    <button onclick="backToMenu()">חזור</button>
+  </div>
+
+  <!-- דוחות -->
+  <div id="reports" class="screen hidden">
+    <h2>דוחות</h2>
+    <div id="reportsContent"></div>
+    <button onclick="backToMenu()">חזור</button>
+  </div>
+
+<script>
+let data = { inventory:[], sales:[], repairs:[] };
+
+// --- טעינת הנתונים מה-localStorage ---
+window.onload = () => {
+  const saved = localStorage.getItem("storeData");
+  if(saved) data = JSON.parse(saved);
+  renderInventory(); renderSales(); renderRepairs(); renderReports();
+  setTimeout(()=>{ document.getElementById('loading').classList.add('hidden'); document.getElementById('login').classList.remove('hidden'); },1000);
+};
+
+function saveDataAuto(){ localStorage.setItem("storeData", JSON.stringify(data)); }
+
+// --- התחברות ---
+function login(){
+  const u=document.getElementById('username').value;
+  const p=document.getElementById('password').value;
+  if(u==="עפולה עלית" && p==="211662911"){
+    document.getElementById('login').classList.add('hidden');
+    document.getElementById('success').classList.remove('hidden');
+    setTimeout(()=>{document.getElementById('success').classList.add('hidden');document.getElementById('menu').classList.remove('hidden');},1000);
+  } else alert("פרטים שגויים!");
+}
+
+function backToMenu(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('menu').classList.remove('hidden');
+}
+function showSection(id){
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById(id).classList.remove('hidden');
+  if(id==="inventory") renderInventory();
+  if(id==="sales") renderSales();
+  if(id==="repairs") renderRepairs();
+  if(id==="reports") renderReports();
+}
+
+// --- מלאי ---
+function addInventory(){
+  let obj={name:invName.value,cost:+invCost.value,price:+invPrice.value,code:invCode.value,qty:+invQty.value};
+  data.inventory.push(obj); renderInventory(); saveDataAuto();
+}
+function renderInventory(){
+  const q=searchInv.value.toLowerCase();
+  invTable.querySelector("tbody").innerHTML="";
+  data.inventory.filter(i=>i.name.toLowerCase().includes(q)||i.code.includes(q)).forEach((i,idx)=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td>${i.name}</td><td>${i.cost}</td><td>${i.price}</td><td>${i.code}</td><td>${i.qty}</td>
+    <td><button onclick="editInventory(${idx})">ערוך</button><button onclick="deleteInventory(${idx})">מחק</button></td>`;
+    invTable.querySelector("tbody").appendChild(tr);
+  });
+  renderSaleProducts();
+}
+function editInventory(idx){
+  let i=data.inventory[idx];
+  invName.value=i.name; invCost.value=i.cost; invPrice.value=i.price; invCode.value=i.code; invQty.value=i.qty;
+  data.inventory.splice(idx,1);
+  saveDataAuto();
+}
+function deleteInventory(idx){ data.inventory.splice(idx,1); renderInventory(); saveDataAuto(); }
+
+// --- רכישה ---
+function renderSaleProducts(){
+  saleProduct.innerHTML=""; saleCode.innerHTML="";
+  data.inventory.forEach((i,idx)=>{
+    saleProduct.innerHTML+=`<option value="${idx}">${i.name}</option>`;
+    saleCode.innerHTML+=`<option value="${idx}">${i.code}</option>`;
+  });
+}
+function autoFillPrice(){ let idx=saleProduct.value; if(idx==="") return; saleCode.value=idx; salePrice.value=data.inventory[idx].price; }
+function autoFillPriceByCode(){ let idx=saleCode.value; if(idx==="") return; saleProduct.value=idx; salePrice.value=data.inventory[idx].price; }
+function addSale(){
+  let idx=saleProduct.value; if(idx==="") return;
+  let inv=data.inventory[idx]; let qty=+saleQty.value; let price=+salePrice.value||inv.price;
+  inv.qty-=qty;
+  let obj={date:new Date().toLocaleString(), name:inv.name, code:inv.code, price:price, qty:qty, cost:inv.cost};
+  data.sales.push(obj); renderInventory(); renderSales(); saveDataAuto();
+}
+function renderSales(){
+  salesTable.querySelector("tbody").innerHTML="";
+  data.sales.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  data.sales.forEach((s,idx)=>{
+    let tr=document.createElement("tr");
+    tr.innerHTML=`<td>${s.date}</td><td>${s.name}</td><td>${s.code}</td><td>${s.price}</td><td>${s.qty}</td>
+    <td><button onclick="deleteSale(${idx})">מחק</button></td>`;
+    salesTable.querySelector("tbody").appendChild(tr);
+  });
+}
+function deleteSale(idx){ data.sales.splice(idx,1); renderSales(); saveDataAuto(); }
+
+// --- תיקונים ---
+function addRepair(){
+  let obj={date:new Date().toLocaleString(), name:repName.value, phone:repPhone.value, mail:repMail.value, pass:repPass.value, price:+repPrice.value, desc:repDesc.value, fixed:false};
+  data.repairs.push(obj); renderRepairs(); saveDataAuto();
+}
+function renderRepairs(){
+  repTable.querySelector("tbody").innerHTML="";
+  data.repairs.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  data.repairs.forEach((r,idx)=>{
+    let tr=document.createElement("tr");
+    tr.className=r.fixed?"green":"red";
+    tr.innerHTML=`
+      <td>${r.date}</td><td>${r.name}</td><td>${r.phone}</td><td>${r.mail}</td><td>${r.pass}</td><td>${r.price}</td><td>${r.desc}</td>
+      <td><input type="checkbox" ${r.fixed?"checked":""} onchange="toggleRepair(${idx})"></td>
+      <td><button onclick="editRepair(${idx})">ערוך</button><button onclick="deleteRepair(${idx})">מחק</button></td>`;
+    repTable.querySelector("tbody").appendChild(tr);
+  });
+}
+function toggleRepair(idx){ data.repairs[idx].fixed=!data.repairs[idx].fixed; renderRepairs(); saveDataAuto(); }
+function editRepair(idx){
+  let r=data.repairs[idx];
+  repName.value=r.name; repPhone.value=r.phone; repMail.value=r.mail; repPass.value=r.pass; repPrice.value=r.price; repDesc.value=r.desc;
+  data.repairs.splice(idx,1); saveDataAuto();
+}
+function deleteRepair(idx){ data.repairs.splice(idx,1); renderRepairs(); saveDataAuto(); }
+
+// --- דוחות ---
+function renderReports(){
+  let allRecords=[];
+  data.sales.forEach(s=>allRecords.push({type:"מכירה", date:s.date, name:s.name, price:s.price, qty:s.qty, cost:s.cost}));
+  data.repairs.filter(r=>r.fixed).forEach(r=>allRecords.push({type:"תיקון", date:r.date, name:r.name, price:r.price, qty:"-", cost:0}));
+  allRecords.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  let totalSales=0,totalRepairs=0,totalCost=0;
+  let html=`<table><tr><th>תאריך</th><th>סוג</th><th>שם</th><th>מחיר</th><th>כמות</th></tr>`;
+  allRecords.forEach(r=>{
+    html+=`<tr><td>${r.date}</td><td>${r.type}</td><td>${r.name}</td><td>${r.price}</td><td>${r.qty}</td></tr>`;
+    if(r.type==="מכירה"){ totalSales+=r.price*r.qty; totalCost+=r.cost*r.qty; }
+    if(r.type==="תיקון"){ totalRepairs+=r.price; }
+  });
+  html+=`</table>`;
+  let revenue=totalSales+totalRepairs;
+  html+=`<p>סה"כ מכירות: ${totalSales} | סה"כ תיקונים: ${totalRepairs}</p>`;
+  html+=`<p><b>רווח (מכירות+תיקונים): ${revenue}</b></p>`;
+  html+=`<p><b>הוצאות (מחירי עלות מהמכירות): ${totalCost}</b></p>`;
+  reportsContent.innerHTML=html;
+}
+
+// --- ייבוא/ייצוא ---
+function exportData(){
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="data.json"; a.click();
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    data=JSON.parse(reader.result);
+    saveDataAuto();
+    renderInventory(); renderSales(); renderRepairs(); renderReports();
+  };
+  reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
